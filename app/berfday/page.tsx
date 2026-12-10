@@ -3,6 +3,7 @@ import Link from "next/link";
 import { auth } from "@clerk/nextjs/server";
 import { Plus, Users } from "lucide-react";
 import { NotAuthorized } from "@/components/berfday/NotAuthorized";
+import { SubscribePanel } from "@/components/calendar/SubscribePanel";
 import { ActionForm } from "@/components/goals/ActionForm";
 import { StudentCard } from "@/components/portal/StudentCard";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -11,7 +12,12 @@ import { Label } from "@/components/ui/label";
 import { getDashboardAccess } from "@/lib/auth/dashboard";
 import { getCurrentRoster } from "@/lib/goals/view";
 import { formatWeekLabel } from "@/lib/week";
-import { createStudentAction } from "./students/actions";
+import {
+  createStudentAction,
+  getStaffFeedAction,
+  resetStaffFeedAction,
+  setStaffIncludePlansAction,
+} from "./students/actions";
 
 export const metadata: Metadata = {
   title: "Students",
@@ -52,9 +58,18 @@ export default async function RosterPage({
         </div>
         {/* The page's primary action, where the prototype puts it. A plain link
             that opens the form below, so it works before any JS loads. */}
-        <Link href="/berfday?add=1#add-student" className={buttonVariants({ variant: "ink", size: "portal" })}>
-          <Plus aria-hidden /> Add student
-        </Link>
+        <div className="flex flex-wrap items-center gap-2">
+          <SubscribePanel
+            label="Add all students to my calendar"
+            intro="Your private link to every student's assignments in one calendar, each titled with the student's name."
+            load={getStaffFeedAction}
+            reset={resetStaffFeedAction}
+            setIncludePlans={setStaffIncludePlansAction}
+          />
+          <Link href="/berfday?add=1#add-student" className={buttonVariants({ variant: "ink", size: "portal" })}>
+            <Plus aria-hidden /> Add student
+          </Link>
+        </div>
       </div>
 
       {rows.length === 0 ? (

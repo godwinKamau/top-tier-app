@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { SubscribePanel } from "@/components/calendar/SubscribePanel";
 import { CalendarShell } from "@/components/planner/CalendarShell";
 import { MonthCalendar } from "@/components/planner/MonthCalendar";
 import { WeekPlanner } from "@/components/planner/WeekPlanner";
@@ -12,6 +13,7 @@ import {
   type CalendarState,
 } from "@/lib/planner/calendar";
 import { currentMonth, currentWeek, todayInProgram } from "@/lib/week";
+import { getCalendarFeedAction, resetCalendarFeedAction } from "../actions";
 import { gatePortal } from "../gate";
 
 export const metadata: Metadata = { title: "Calendar" };
@@ -49,6 +51,14 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
         view={state.view}
         {...links}
         addHref={`/portal/assignments/new?return=${back}`}
+        actions={
+          <SubscribePanel
+            label="Add to my calendar"
+            intro="Subscribe once and your assignments show up in the calendar app you already use, and stay up to date as they change."
+            load={getCalendarFeedAction}
+            reset={resetCalendarFeedAction}
+          />
+        }
       >
         {state.view === "month" ? (
           <MonthCalendar

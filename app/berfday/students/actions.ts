@@ -3,6 +3,8 @@
 import { requireDashboard } from "@/lib/auth/dashboard";
 import { invalid, optionalText, runAction, text, type ActionResult } from "@/lib/actions";
 import { createStudent } from "@/lib/db/students";
+import { ensureStaffFeed, resetStaffFeed, setStaffFeedIncludePlans, type StaffFeed } from "@/lib/db/users";
+import { feedAction, staffFeedUrl, type FeedResult } from "@/lib/calendar/feeds";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -39,4 +41,23 @@ export async function createStudentAction(_prev: ActionResult, formData: FormDat
 function isUniqueViolation(error: unknown): boolean {
   const e = error as { code?: string; cause?: { code?: string } } | null;
   return e?.code === "23505" || e?.cause?.code === "23505";
+}
+
+// ─── The admin's own all-students calendar link ──────────────────────────────
+// Always the signed-in admin's: nothing here takes a user ID from the request.
+
+const staffResult = (feed: StaffFeed) => ({ url: staffFeedUrl(feed.token), includePlans: feed.includePlans });
+
+export async function getStaffFeedAction(): Promise<FeedResult> {
+  return feedAction(async () => staffResult(await ensureStaffFeed(await requireDashboard())));
+}
+
+export async function resetStaffFeedAction(): Promise<FeedResult> {
+  return feedAction(async () => staffResult(await resetStaffFeed(await requireDashboard())));
+}
+
+export async function setStaffIncludePlansAction(includePlans: boolean): Promise<FeedResult> {
+  return feedAction(async () =>
+    staffResult(await setStaffFeedIncludePlans(await requireDashboard(), includePlans === true))
+  );
 }

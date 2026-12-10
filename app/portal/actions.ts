@@ -5,6 +5,8 @@ import { requireStudent } from "@/lib/auth/student";
 import { invalid, oneOf, runAction, text, type ActionResult } from "@/lib/actions";
 import { createAssignment, deleteAssignment, setAssignmentDone, updateAssignment } from "@/lib/db/assignments";
 import { startSession, stopSession } from "@/lib/db/focus";
+import { ensureStudentCalendarToken, resetStudentCalendarToken } from "@/lib/db/students";
+import { feedAction, studentFeedUrl, type FeedResult } from "@/lib/calendar/feeds";
 import { setManualDone } from "@/lib/db/goals";
 import { saveStudyLog } from "@/lib/db/studyLogs";
 import { safeReturnPath } from "@/lib/planner/calendar";
@@ -91,5 +93,21 @@ export async function setAssignmentDoneAction(_prev: ActionResult, formData: For
     const student = await requireStudent();
     const done = oneOf(formData, "done", ["true", "false"] as const) === "true";
     await setAssignmentDone(assignmentId(formData), student.id, done);
+  });
+}
+
+/** The student's calendar link, created the first time they open the panel. */
+export async function getCalendarFeedAction(): Promise<FeedResult> {
+  return feedAction(async () => {
+    const student = await requireStudent();
+    return { url: studentFeedUrl(await ensureStudentCalendarToken(student.id)) };
+  });
+}
+
+/** A new link; calendars subscribed with the old one stop updating. */
+export async function resetCalendarFeedAction(): Promise<FeedResult> {
+  return feedAction(async () => {
+    const student = await requireStudent();
+    return { url: studentFeedUrl(await resetStudentCalendarToken(student.id)) };
   });
 }

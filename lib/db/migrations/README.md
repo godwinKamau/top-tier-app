@@ -25,6 +25,10 @@ drizzle has ever replayed.
   the rest in a transaction (a new enum value can't be used by the check in the
   transaction that adds it).
 
+- `0004_calendar_feeds.sql` — secret tokens for the calendar subscription
+  feeds (`students.calendar_token`, `users.calendar_token`) and the staff feed's
+  `users.calendar_include_plans`. Apply it directly, for the same reason as 0002.
+
 ## Applying 0001
 
 Either run the file directly against the database, or let drizzle diff it:
