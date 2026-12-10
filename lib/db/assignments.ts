@@ -44,6 +44,16 @@ export async function getAssignment(id: string, studentId: string, author: Assig
   return row ?? null;
 }
 
+/** Either author's entry, for the student's read-only page: assigned work opens there too. */
+export async function getStudentAssignment(id: string, studentId: string): Promise<Assignment | null> {
+  const [row] = await db()
+    .select()
+    .from(assignments)
+    .where(and(eq(assignments.id, id), eq(assignments.studentId, studentId)))
+    .limit(1);
+  return row ?? null;
+}
+
 export async function createAssignment(
   studentId: string,
   input: AssignmentInput,

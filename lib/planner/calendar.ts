@@ -78,19 +78,23 @@ export function calendarLinks(state: CalendarState, href: (next: CalendarState) 
 }
 
 /**
- * The student's edit page for an entry, or undefined for one a consultant
- * assigned: the student can check that off but not change it.
+ * The student's page for an entry, whoever wrote it: every entry opens there,
+ * and it links on to editing only for the ones the student wrote.
  */
-export function studentEditHref(a: Pick<Assignment, "id" | "author">, returnTo: string): string | undefined {
-  return a.author === "student" ? `/portal/assignments/${a.id}?return=${encodeURIComponent(returnTo)}` : undefined;
+export function studentAssignmentHref(a: Pick<Assignment, "id">, returnTo: string): string {
+  return `/portal/assignments/${a.id}?return=${encodeURIComponent(returnTo)}`;
 }
 
 /**
- * Where an assignment form goes back to. Only the two pages that link to it are
- * accepted, so a crafted `return` param cannot send the student off-site.
+ * Where an assignment page goes back to. Only the pages that link to one are
+ * accepted (This week, the calendar, and an assignment's own page, for its
+ * edit form), so a crafted `return` param cannot send the student off-site.
  */
 export function safeReturnPath(value: unknown): string {
-  return typeof value === "string" && /^\/portal(\/calendar)?(\?[^#\\]*)?$/.test(value) ? value : "/portal";
+  return typeof value === "string" &&
+    /^\/portal(\/calendar|\/assignments\/[0-9a-f-]{36})?(\?[^#\\]*)?$/i.test(value)
+    ? value
+    : "/portal";
 }
 
 /**

@@ -7,7 +7,7 @@ import {
   calendarFrame,
   calendarLinks,
   resolveCalendar,
-  studentEditHref,
+  studentAssignmentHref,
   type CalendarQuery,
   type CalendarState,
 } from "@/lib/planner/calendar";
@@ -57,15 +57,16 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
             today={today}
             weekHref={links.weekOf}
             newHref={(date) => `/portal/assignments/new?date=${date}&return=${back}`}
-            editHref={(a) => studentEditHref(a, here)}
+            openHref={(a) => studentAssignmentHref(a, here)}
           />
         ) : (
           <WeekPlanner
             days={frame.weekDays}
             assignments={assignments}
             mode="student"
+            layout="list"
             today={today}
-            editHref={(a) => studentEditHref(a, here)}
+            openHref={(a) => studentAssignmentHref(a, here)}
             showOverdue
           />
         )}

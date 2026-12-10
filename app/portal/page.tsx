@@ -7,7 +7,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import type { GoalView } from "@/lib/goals/view";
 import { getWeekView } from "@/lib/goals/view";
 import { listAssignments } from "@/lib/db/assignments";
-import { studentEditHref } from "@/lib/planner/calendar";
+import { studentAssignmentHref } from "@/lib/planner/calendar";
 import { currentWeek, todayInProgram, weekDays } from "@/lib/week";
 import { setManualDoneAction } from "./actions";
 import { gatePortal } from "./gate";
@@ -65,7 +65,7 @@ export default async function PortalPage() {
             This week&apos;s planner
           </h2>
           <p className="mt-1 text-[0.8125rem] font-medium text-subtle">
-            What you&apos;re working on and what&apos;s due, Monday to Sunday.
+            What you&apos;re working on and what&apos;s due, earliest first.
           </p>
         </div>
 
@@ -73,8 +73,9 @@ export default async function PortalPage() {
           days={days}
           assignments={assignments}
           mode="student"
+          layout="list"
           today={todayInProgram()}
-          editHref={(a) => studentEditHref(a, "/portal")}
+          openHref={(a) => studentAssignmentHref(a, "/portal")}
         />
 
         <div className="flex flex-wrap gap-2">

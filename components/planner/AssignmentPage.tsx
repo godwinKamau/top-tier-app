@@ -2,13 +2,15 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 
-/** The frame the new and edit pages share. */
+/** The frame the assignment pages share. */
 export function AssignmentPage({
   title,
+  subtitle,
   backHref,
   children,
 }: {
   title: string;
+  subtitle?: ReactNode;
   backHref: string;
   children: ReactNode;
 }) {
@@ -24,12 +26,15 @@ export function AssignmentPage({
         aria-labelledby="assignment-heading"
         className="grid gap-5 rounded-[10px] border-[1.5px] border-t-[5px] border-gold bg-card px-4 pt-5 pb-5 shadow-[0_2px_10px_rgba(23,39,79,0.07)] sm:px-6"
       >
-        <h1
-          id="assignment-heading"
-          className="font-[family-name:var(--font-playfair)] text-[1.5rem] font-bold text-ink"
-        >
-          {title}
-        </h1>
+        <div className="grid gap-1">
+          <h1
+            id="assignment-heading"
+            className="font-[family-name:var(--font-playfair)] text-[1.5rem] leading-tight font-bold text-balance wrap-anywhere text-ink"
+          >
+            {title}
+          </h1>
+          {subtitle && <p className="text-[0.9375rem] font-semibold text-subtle">{subtitle}</p>}
+        </div>
         {children}
       </section>
     </main>

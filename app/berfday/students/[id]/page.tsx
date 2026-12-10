@@ -445,15 +445,16 @@ function AdminCalendar({
           today={today}
           weekHref={links.weekOf}
           newHref={(date) => `${base}/new?date=${date}&return=${back}`}
-          editHref={editHref}
+          openHref={editHref}
         />
       ) : (
         <WeekPlanner
           days={frame.weekDays}
           assignments={assignments}
           mode="admin"
+          layout="list"
           today={today}
-          editHref={editHref}
+          openHref={editHref}
           showOverdue
         />
       )}
