@@ -17,7 +17,7 @@ export function MonthCalendar({
   today,
   weekHref,
   newHref,
-  editHref,
+  openHref,
 }: {
   days: { date: string; inMonth: boolean }[];
   assignments: Assignment[];
@@ -25,8 +25,8 @@ export function MonthCalendar({
   weekHref: (weekStart: string) => string;
   /** Clicking a day starts an assignment on it. */
   newHref?: (date: string) => string;
-  /** The chip's edit page, or undefined to keep it a read-only chip with a detail popover. */
-  editHref?: (a: Assignment) => string | undefined;
+  /** The page the chip opens, or undefined to keep it a read-only chip with a detail popover. */
+  openHref?: (a: Assignment) => string | undefined;
 }) {
   const byDay = new Map(days.map((d) => [d.date, [] as Assignment[]]));
   for (const a of assignments) byDay.get(a.date)?.push(a);
@@ -100,7 +100,7 @@ export function MonthCalendar({
                   <ul className="hidden min-w-0 grid-cols-1 gap-1 sm:grid">
                     {items.slice(0, VISIBLE).map((a) => (
                       <li key={a.id} className="min-w-0">
-                        <AssignmentChip assignment={a} today={today} href={editHref?.(a)} alignEnd={i % 7 >= 5} />
+                        <AssignmentChip assignment={a} today={today} href={openHref?.(a)} alignEnd={i % 7 >= 5} />
                       </li>
                     ))}
                     {extra > 0 && (

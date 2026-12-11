@@ -81,7 +81,13 @@ export const users = pgTable("users", {
 	name: text(),
 	role: userRole().default('coach').notNull(),
 	createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
-});
+	/** Secret for the staff calendar feed (/api/calendar/staff/<token>). Null until first asked for. */
+	calendarToken: text("calendar_token"),
+	/** Whether that feed carries students' own plan items, or only due dates. */
+	calendarIncludePlans: boolean("calendar_include_plans").default(true).notNull(),
+}, (table) => [
+	unique("users_calendar_token_unique").on(table.calendarToken),
+]);
 
 export const emailSends = pgTable("email_sends", {
 	id: uuid().defaultRandom().primaryKey().notNull(),
@@ -196,8 +202,11 @@ export const students = pgTable("students", {
 	clerkUserId: text("clerk_user_id"),
 	assignedConsultantId: text("assigned_consultant_id"),
 	createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+	/** Secret for the student's calendar feed (/api/calendar/student/<token>). Null until first asked for. */
+	calendarToken: text("calendar_token"),
 }, (table) => [
 	unique("students_email_unique").on(table.email),
+	unique("students_calendar_token_unique").on(table.calendarToken),
 	unique("students_clerk_user_id_unique").on(table.clerkUserId),
 	foreignKey({
 			columns: [table.assignedConsultantId],

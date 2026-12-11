@@ -9,6 +9,7 @@ import { AdminGoalControls } from "@/components/goals/AdminGoalControls";
 import { GoalForm } from "@/components/goals/GoalForm";
 import { StudyLogAnswers } from "@/components/goals/StudyLogAnswers";
 import { WeeklyGoals, WeekSummary } from "@/components/goals/WeeklyGoals";
+import { SubscribePanel } from "@/components/calendar/SubscribePanel";
 import { CalendarShell } from "@/components/planner/CalendarShell";
 import { MonthCalendar } from "@/components/planner/MonthCalendar";
 import { WeekPlanner } from "@/components/planner/WeekPlanner";
@@ -39,6 +40,8 @@ import {
   addSessionAction,
   copyLastWeekAction,
   deleteSessionAction,
+  getStudentFeedAction,
+  resetStudentFeedAction,
   updateSessionAction,
 } from "./actions";
 
@@ -437,6 +440,14 @@ function AdminCalendar({
       heading="h2"
       {...links}
       addHref={`${base}/new?return=${back}`}
+      actions={
+        <SubscribePanel
+          label={`${firstName}'s calendar link`}
+          intro={`${firstName}'s private subscription link. Send it to them or a parent to add these assignments to their own calendar. Resetting it turns off any calendar using the old link.`}
+          load={getStudentFeedAction.bind(null, studentId)}
+          reset={resetStudentFeedAction.bind(null, studentId)}
+        />
+      }
     >
       {state.view === "month" ? (
         <MonthCalendar
@@ -445,15 +456,16 @@ function AdminCalendar({
           today={today}
           weekHref={links.weekOf}
           newHref={(date) => `${base}/new?date=${date}&return=${back}`}
-          editHref={editHref}
+          openHref={editHref}
         />
       ) : (
         <WeekPlanner
           days={frame.weekDays}
           assignments={assignments}
           mode="admin"
+          layout="list"
           today={today}
-          editHref={editHref}
+          openHref={editHref}
           showOverdue
         />
       )}

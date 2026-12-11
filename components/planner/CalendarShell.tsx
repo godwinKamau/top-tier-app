@@ -22,6 +22,7 @@ export function CalendarShell({
   todayHref,
   addHref,
   heading = "h1",
+  actions,
   children,
 }: {
   title: string;
@@ -36,6 +37,8 @@ export function CalendarShell({
   /** Omitted where the viewer can't add, which hides the button. */
   addHref?: string;
   heading?: "h1" | "h2";
+  /** Extra controls at the end of the toolbar, such as the calendar-subscribe panel. */
+  actions?: ReactNode;
   children: ReactNode;
 }) {
   const Heading = heading;
@@ -97,6 +100,7 @@ export function CalendarShell({
               <Plus aria-hidden /> Add assignment
             </Link>
           )}
+          {actions}
         </div>
       </div>
 

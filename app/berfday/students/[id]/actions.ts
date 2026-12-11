@@ -6,7 +6,8 @@ import { invalid, oneOf, optionalText, runAction, text, type ActionResult } from
 import { createAssignment, deleteAssignment, updateAssignment } from "@/lib/db/assignments";
 import { addSession, deleteSession, updateSessionMinutes } from "@/lib/db/focus";
 import { copyWeekGoals, createGoal, deleteGoal, setOverride, updateGoal } from "@/lib/db/goals";
-import { getStudent } from "@/lib/db/students";
+import { ensureStudentCalendarToken, getStudent, resetStudentCalendarToken } from "@/lib/db/students";
+import { feedAction, studentFeedUrl, type FeedResult } from "@/lib/calendar/feeds";
 import { notifyAssignmentCreated } from "@/lib/email/assignmentEmail";
 import { GOAL_TYPES, SOAR_CATEGORIES, type GoalType } from "@/lib/goals/catalog";
 import { safeAdminReturnPath } from "@/lib/planner/calendar";
@@ -183,4 +184,28 @@ export async function deleteStudentAssignmentAction(_prev: ActionResult, formDat
   });
   if (!result.error) redirect(returnTo);
   return result;
+}
+
+// ─── The student's calendar link ─────────────────────────────────────────────
+// Bound to the student's ID on the page; still checked here, like every action.
+
+async function feedStudent(studentId: string) {
+  await requireDashboard();
+  const student = await getStudent(studentId);
+  if (!student) throw new Error(`No student ${studentId}.`);
+  return student;
+}
+
+export async function getStudentFeedAction(studentId: string): Promise<FeedResult> {
+  return feedAction(async () => {
+    const student = await feedStudent(studentId);
+    return { url: studentFeedUrl(await ensureStudentCalendarToken(student.id)) };
+  });
+}
+
+export async function resetStudentFeedAction(studentId: string): Promise<FeedResult> {
+  return feedAction(async () => {
+    const student = await feedStudent(studentId);
+    return { url: studentFeedUrl(await resetStudentCalendarToken(student.id)) };
+  });
 }

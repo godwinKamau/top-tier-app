@@ -1,7 +1,7 @@
-import { and, asc, between, desc, eq, inArray, max, sql } from "drizzle-orm";
+import { and, asc, between, desc, eq, gte, inArray, max, sql } from "drizzle-orm";
 import { weekDays, weekRange, type WeekStart } from "@/lib/week";
 import { requireDb as db } from "./index";
-import { assignments } from "./schema";
+import { assignments, students } from "./schema";
 
 export type Assignment = typeof assignments.$inferSelect;
 
@@ -41,6 +41,16 @@ function owned(id: string, studentId: string, author: AssignmentAuthor) {
 
 export async function getAssignment(id: string, studentId: string, author: AssignmentAuthor): Promise<Assignment | null> {
   const [row] = await db().select().from(assignments).where(owned(id, studentId, author)).limit(1);
+  return row ?? null;
+}
+
+/** Either author's entry, for the student's read-only page: assigned work opens there too. */
+export async function getStudentAssignment(id: string, studentId: string): Promise<Assignment | null> {
+  const [row] = await db()
+    .select()
+    .from(assignments)
+    .where(and(eq(assignments.id, id), eq(assignments.studentId, studentId)))
+    .limit(1);
   return row ?? null;
 }
 
@@ -120,4 +130,28 @@ export async function assignmentCountsByStudent(
     .where(and(inArray(assignments.studentId, studentIds), between(assignments.date, days[0], days[6])))
     .groupBy(assignments.studentId);
   return new Map(rows.map((r) => [r.studentId, { total: r.total, done: r.done }]));
+}
+
+// ─── Calendar feeds ──────────────────────────────────────────────────────────
+
+/** One student's entries dated `from` onward, for their subscription feed. */
+export async function listFeedAssignments(studentId: string, from: string): Promise<Assignment[]> {
+  return db()
+    .select()
+    .from(assignments)
+    .where(and(eq(assignments.studentId, studentId), gte(assignments.date, from)))
+    .orderBy(asc(assignments.date), desc(assignments.kind), asc(assignments.createdAt));
+}
+
+/** Every student's entries dated `from` onward, with the student's name, for the staff feed. */
+export async function listAllFeedAssignments(
+  from: string,
+  { includePlans }: { includePlans: boolean }
+): Promise<{ assignment: Assignment; studentName: string }[]> {
+  return db()
+    .select({ assignment: assignments, studentName: students.name })
+    .from(assignments)
+    .innerJoin(students, eq(students.id, assignments.studentId))
+    .where(and(gte(assignments.date, from), includePlans ? undefined : eq(assignments.kind, "due")))
+    .orderBy(asc(assignments.date), asc(students.name), desc(assignments.kind));
 }
