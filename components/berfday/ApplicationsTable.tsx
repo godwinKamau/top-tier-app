@@ -253,7 +253,7 @@ function PortalAccess({ row }: { row: ApplicationView }) {
           const live = liveInvite(row, role);
           const revoked = row.invites.filter((i) => i.role === role && i.status === "revoked");
           return (
-            <div key={role} className="rounded-lg border border-line bg-card p-3.5">
+            <div key={role} className="flex flex-col rounded-lg border border-line bg-card p-3.5">
               <p className="mb-2.5 text-sm font-bold text-ink capitalize">{role}</p>
               {live ? (
                 <InviteStatus invite={live} />
@@ -266,7 +266,8 @@ function PortalAccess({ row }: { row: ApplicationView }) {
                       ? { name: row.parentName, email: row.email }
                       : { name: row.studentName, grade: row.grade }
                   }
-                  submitLabel={role === "student" ? "Invite student & mark enrolled" : "Invite parent"}
+                  submitLabel={role === "student" ? "Invite Student" : "Invite Parent"}
+                  className="flex-1"
                 />
               )}
               {revoked.length > 0 && (

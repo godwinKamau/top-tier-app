@@ -51,57 +51,61 @@ export function InviteForm({
       key={formKey}
       action={inviteAction}
       onSuccess={() => setFormKey((k) => k + 1)}
-      className={cn("grid gap-3 sm:grid-cols-2", className)}
+      className={cn("flex flex-col gap-3", className)}
     >
       <input type="hidden" name="role" value={role} />
       {applicantId && <input type="hidden" name="applicantId" value={applicantId} />}
 
-      {!fixedRole && (
-        <fieldset className="sm:col-span-2">
-          <legend className="mb-1.5 text-sm font-medium text-ink">Invite as</legend>
-          <div className="inline-flex rounded-lg border border-line bg-ivory p-0.5" role="radiogroup">
-            {(["parent", "student"] as const).map((r) => (
-              <button
-                key={r}
-                type="button"
-                role="radio"
-                aria-checked={role === r}
-                onClick={() => setChosen(r)}
-                className={cn(
-                  "rounded-md px-3 py-1 text-sm font-semibold capitalize transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
-                  role === r ? "bg-ink text-gold-soft" : "text-subtle hover:text-ink"
-                )}
-              >
-                {r}
-              </button>
-            ))}
-          </div>
-        </fieldset>
-      )}
+      <div className="grid gap-3 sm:grid-cols-2">
+        {!fixedRole && (
+          <fieldset className="sm:col-span-2">
+            <legend className="mb-1.5 text-sm font-medium text-ink">Invite as</legend>
+            <div className="inline-flex rounded-lg border border-line bg-ivory p-0.5" role="radiogroup">
+              {(["parent", "student"] as const).map((r) => (
+                <button
+                  key={r}
+                  type="button"
+                  role="radio"
+                  aria-checked={role === r}
+                  onClick={() => setChosen(r)}
+                  className={cn(
+                    "rounded-md px-3 py-1 text-sm font-semibold capitalize transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+                    role === r ? "bg-ink text-gold-soft" : "text-subtle hover:text-ink"
+                  )}
+                >
+                  {r}
+                </button>
+              ))}
+            </div>
+          </fieldset>
+        )}
 
-      <div className="grid gap-1.5">
-        <Label htmlFor={`${id}-name`}>{role === "student" ? "Student name" : "Parent name"}</Label>
-        <Input id={`${id}-name`} name="name" required autoComplete="off" defaultValue={defaults?.name} />
-      </div>
-      <div className="grid gap-1.5">
-        <Label htmlFor={`${id}-email`}>Email</Label>
-        <Input
-          id={`${id}-email`}
-          name="email"
-          type="email"
-          required
-          autoComplete="off"
-          defaultValue={defaults?.email}
-          placeholder={role === "student" ? "The student's own email" : undefined}
-        />
-      </div>
-      {role === "student" && (
         <div className="grid gap-1.5">
-          <Label htmlFor={`${id}-grade`}>Grade</Label>
-          <Input id={`${id}-grade`} name="grade" placeholder="e.g. 10th" defaultValue={defaults?.grade} />
+          <Label htmlFor={`${id}-name`}>{role === "student" ? "Student name" : "Parent name"}</Label>
+          <Input id={`${id}-name`} name="name" required autoComplete="off" defaultValue={defaults?.name} />
         </div>
-      )}
-      <div className="flex items-end sm:col-span-2">
+        <div className="grid gap-1.5">
+          <Label htmlFor={`${id}-email`}>Email</Label>
+          <Input
+            id={`${id}-email`}
+            name="email"
+            type="email"
+            required
+            autoComplete="off"
+            defaultValue={defaults?.email}
+            placeholder={role === "student" ? "The student's own email" : undefined}
+          />
+        </div>
+        {role === "student" && (
+          <div className="grid gap-1.5">
+            <Label htmlFor={`${id}-grade`}>Grade</Label>
+            <Input id={`${id}-grade`} name="grade" placeholder="e.g. 10th" defaultValue={defaults?.grade} />
+          </div>
+        )}
+      </div>
+
+      {/* mt-auto pins the button to the card's bottom edge when side-by-side forms differ in height. */}
+      <div className="mt-auto flex">
         <Button type="submit" variant="ink" size="portal">
           <Send aria-hidden /> {submitLabel ?? `Send ${role} invite`}
         </Button>
