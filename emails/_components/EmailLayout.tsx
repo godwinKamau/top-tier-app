@@ -59,22 +59,9 @@ export function EmailLayout({
     <Html lang="en" dir="ltr">
       <Head>
         <title>{title}</title>
-        {/*
-          Declares both schemes so clients that honour them (Apple Mail) run the
-          dark-mode query below rather than auto-inverting. Gmail and Outlook
-          ignore this and the query, and recolour on their own; the flattened
-          white logo is what keeps the header readable there.
-        */}
-        <meta name="color-scheme" content="light dark" />
-        <meta name="supported-color-schemes" content="light dark" />
-        <style>{`
-          .logo-dark { display: none; }
-          @media (prefers-color-scheme: dark) {
-            .logo-band { background-color: ${emailColors.navy} !important; }
-            .logo-light { display: none !important; }
-            .logo-dark { display: block !important; }
-          }
-        `}</style>
+        {/* Stops Gmail and Outlook dark mode from auto-inverting navy and gold. */}
+        <meta name="color-scheme" content="light" />
+        <meta name="supported-color-schemes" content="light" />
       </Head>
       <Preview>{preview}</Preview>
       <Body
@@ -94,37 +81,26 @@ export function EmailLayout({
           }}
         >
           {/*
-            Header band is white by default. public/logo.png is dark ink on a
-            transparent background, so emails use two derived files instead:
-            logo-email.png (flattened onto opaque white, survives clients that
-            darken the band) and logo-email-dark.png (white ink, shown on a navy
-            band only where prefers-color-scheme is supported). The site gets its
-            light variant from the CSS filter `brightness-0 invert`, which no
-            email client applies.
+            Header band is navy in every client, with the white-ink logo.
+            public/logo.png is dark ink on a transparent background, and no email
+            client applies the CSS filter (`brightness-0 invert`) the site uses
+            for its light variant, so emails use logo-email.png, a white copy.
+            Dark-mode swapping is avoided on purpose: Gmail, Outlook and Yahoo
+            ignore prefers-color-scheme.
           */}
           <Section
-            className="logo-band"
             style={{
               padding: `${emailLayout.gutter}px`,
-              backgroundColor: emailColors.white,
+              backgroundColor: emailColors.navy,
               textAlign: "center",
             }}
           >
             <Img
-              className="logo-light"
               src={`${baseUrl}/logo-email.png`}
               width={192}
               height={59}
               alt={brandName}
               style={{ display: "block", margin: "0 auto", border: 0 }}
-            />
-            <Img
-              className="logo-dark"
-              src={`${baseUrl}/logo-email-dark.png`}
-              width={192}
-              height={59}
-              alt={brandName}
-              style={{ display: "none", margin: "0 auto", border: 0 }}
             />
           </Section>
 
