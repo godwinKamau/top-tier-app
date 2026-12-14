@@ -104,8 +104,11 @@ export default async function RosterPage({
         </summary>
         <div className="border-t border-line px-4 pt-3 pb-4">
           <p className="text-[0.8125rem] text-subtle text-pretty">
-            Then invite the same email from the Clerk dashboard. Their first visit to the student
-            portal links the account to this profile.
+            This only creates the profile. To give them access, send a student invite from{" "}
+            <Link href="/berfday/applicants" className="text-navy underline decoration-gold/60 underline-offset-2">
+              Applicants
+            </Link>{" "}
+            with the same email; their first sign-in links the account to this profile.
           </p>
           <ActionForm action={createStudentAction} className="mt-4 grid gap-3 sm:grid-cols-2">
             <div className="grid gap-1.5">

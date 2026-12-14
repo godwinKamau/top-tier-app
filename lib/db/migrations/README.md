@@ -48,3 +48,8 @@ rm -rf lib/db/migrations && npx drizzle-kit pull
 ```
 
 After that, `generate` → `migrate` works normally for future changes.
+
+- `0005_invitations.sql` — `parents` and `invitations` tables and the
+  `invite_role` / `invite_status` enums, for portal invites sent from
+  /berfday/applicants. Apply it directly, for the same reason as 0002: run the
+  two `CREATE TYPE` lines first, then the transaction.

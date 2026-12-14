@@ -1,6 +1,7 @@
 import { and, asc, eq, isNull } from "drizzle-orm";
 import { requireDb as db } from "./index";
 import { newCalendarToken } from "@/lib/calendar/ics";
+import { markInvitationAccepted } from "./invitations";
 import { students } from "./schema";
 
 /**
@@ -49,6 +50,12 @@ export async function linkStudentByEmail(
     .set({ clerkUserId })
     .where(and(eq(students.email, normalizeEmail(email)), isNull(students.clerkUserId)))
     .returning();
+  if (row) await markInvitationAccepted({ studentId: row.id });
+  return row ?? null;
+}
+
+export async function getStudentByEmail(email: string): Promise<Student | null> {
+  const [row] = await db().select().from(students).where(eq(students.email, normalizeEmail(email))).limit(1);
   return row ?? null;
 }
 

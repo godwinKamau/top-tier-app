@@ -2,6 +2,7 @@
 
 import { Fragment, useState } from "react";
 import { ChevronRight, Inbox, MailCheck, MailX } from "lucide-react";
+import { InviteForm, InviteStatus, type InviteRole, type InviteView } from "@/components/berfday/InviteForm";
 import { Pill } from "@/components/portal/Pill";
 import { content } from "@/lib/content";
 import { cn } from "@/lib/utils";
@@ -31,7 +32,14 @@ export type ApplicationView = {
   confirmationSent: boolean;
   receivedAt: string;
   receivedAtShort: string;
+  /** Portal invites sent from this row, newest first. */
+  invites: InviteView[];
 };
+
+/** The invite that decides a role's state: the newest one that wasn't revoked. */
+function liveInvite(row: ApplicationView, role: InviteRole): InviteView | undefined {
+  return row.invites.find((i) => i.role === role && i.status !== "revoked");
+}
 
 const f = content.apply.fields;
 
@@ -73,6 +81,9 @@ export function ApplicationsTable({ rows }: { rows: ApplicationView[] }) {
             </th>
             <th scope="col" className="hidden px-3 py-2.5 font-semibold md:table-cell">
               Challenge
+            </th>
+            <th scope="col" className="hidden px-3 py-2.5 font-semibold sm:table-cell">
+              Portal
             </th>
             <th scope="col" className="px-3 py-2.5 text-center font-semibold">
               <span className="sr-only">Confirmation email</span>
@@ -122,6 +133,9 @@ export function ApplicationsTable({ rows }: { rows: ApplicationView[] }) {
                   <td className="hidden max-w-[22ch] truncate px-3 py-2.5 text-ink/85 md:table-cell">
                     {row.challenge || "—"}
                   </td>
+                  <td className="hidden px-3 py-2.5 whitespace-nowrap sm:table-cell">
+                    <PortalBadges row={row} />
+                  </td>
                   <td className="px-3 py-2.5 text-center">
                     {row.confirmationSent ? (
                       <MailCheck className="inline size-4 text-laurel" aria-label="Confirmation sent" />
@@ -137,7 +151,7 @@ export function ApplicationsTable({ rows }: { rows: ApplicationView[] }) {
                 {open && (
                   <tr id={`detail-${row.id}`} className="border-b border-line bg-gold-wash">
                     <td />
-                    <td colSpan={6} className="px-3 pt-1 pb-5">
+                    <td colSpan={7} className="px-3 pt-1 pb-5">
                       <dl className="grid gap-x-8 gap-y-3 sm:grid-cols-2">
                         <Detail label="Received">{row.receivedAt}</Detail>
                         <Detail label="Stage">
@@ -182,6 +196,7 @@ export function ApplicationsTable({ rows }: { rows: ApplicationView[] }) {
                           </p>
                         )}
                       </dl>
+                      <PortalAccess row={row} />
                     </td>
                   </tr>
                 )}
@@ -210,5 +225,63 @@ function Detail({
       </dt>
       <dd className="mt-0.5 text-sm leading-relaxed text-ink-soft text-pretty">{children}</dd>
     </div>
+  );
+}
+
+/** Compact per-role state for the collapsed row. */
+function PortalBadges({ row }: { row: ApplicationView }) {
+  const badges = (["parent", "student"] as const).flatMap((role) => {
+    const invite = liveInvite(row, role);
+    if (!invite) return [];
+    const joined = invite.status === "accepted";
+    return [
+      <Pill key={role} tone={joined ? "done" : "gold"} className="mr-1">
+        {role} {joined ? "✓" : "· invited"}
+      </Pill>,
+    ];
+  });
+  return badges.length > 0 ? <>{badges}</> : <span className="text-subtle">—</span>;
+}
+
+/** Invite the parent and the student from the application they came in on. */
+function PortalAccess({ row }: { row: ApplicationView }) {
+  return (
+    <section className="mt-5 border-t border-gold/30 pt-4" aria-label="Portal access">
+      <h3 className="text-[0.6875rem] font-extrabold tracking-[0.12em] text-subtle uppercase">Portal access</h3>
+      <div className="mt-3 grid gap-5 lg:grid-cols-2">
+        {(["parent", "student"] as const).map((role) => {
+          const live = liveInvite(row, role);
+          const revoked = row.invites.filter((i) => i.role === role && i.status === "revoked");
+          return (
+            <div key={role} className="rounded-lg border border-line bg-card p-3.5">
+              <p className="mb-2.5 text-sm font-bold text-ink capitalize">{role}</p>
+              {live ? (
+                <InviteStatus invite={live} />
+              ) : (
+                <InviteForm
+                  role={role}
+                  applicantId={row.id}
+                  defaults={
+                    role === "parent"
+                      ? { name: row.parentName, email: row.email }
+                      : { name: row.studentName, grade: row.grade }
+                  }
+                  submitLabel={role === "student" ? "Invite student & mark enrolled" : "Invite parent"}
+                />
+              )}
+              {revoked.length > 0 && (
+                <ul className="mt-3 grid gap-1.5 border-t border-line pt-2.5 opacity-80">
+                  {revoked.map((invite) => (
+                    <li key={invite.id}>
+                      <InviteStatus invite={invite} />
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </section>
   );
 }
