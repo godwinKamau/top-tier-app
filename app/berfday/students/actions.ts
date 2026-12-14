@@ -9,8 +9,8 @@ import { feedAction, staffFeedUrl, type FeedResult } from "@/lib/calendar/feeds"
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /**
- * Creates the profile only. The student gets in by being invited to that email
- * from the Clerk dashboard; their first /portal visit links the two.
+ * Creates the profile only. The student gets in through a portal invite sent from
+ * /berfday/applicants to that email; their first /portal visit links the two.
  */
 export async function createStudentAction(_prev: ActionResult, formData: FormData) {
   return runAction(async () => {

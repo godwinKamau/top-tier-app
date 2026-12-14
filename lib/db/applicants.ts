@@ -1,6 +1,6 @@
 import { and, count, desc, eq, exists, getTableColumns, sql } from "drizzle-orm";
 import { getDb } from "./index";
-import { applicants, emailSends } from "./schema";
+import { applicantEvents, applicants, emailSends } from "./schema";
 import type { ApplicationField, ApplicationSubmission } from "@/lib/email/application";
 
 type ApplicantInsert = typeof applicants.$inferInsert;
@@ -164,4 +164,74 @@ export async function countNewApplicants(): Promise<number> {
   if (!db) throw new Error("DATABASE_URL is not set.");
   const [row] = await db.select({ n: count() }).from(applicants).where(eq(applicants.stage, "new"));
   return row?.n ?? 0;
+}
+
+export async function getApplicant(id: string): Promise<typeof applicants.$inferSelect | null> {
+  const db = getDb();
+  if (!db) throw new Error("DATABASE_URL is not set.");
+  const [row] = await db.select().from(applicants).where(eq(applicants.id, id)).limit(1);
+  return row ?? null;
+}
+
+type Stage = (typeof applicants.$inferSelect)["stage"];
+
+/**
+ * Moves the applicant to `stage` and records the move in applicant_events. A
+ * no-op when it is already there, so repeat invites do not pile up events.
+ * Throws: callers are staff actions.
+ */
+export async function setApplicantStage(id: string, stage: Stage, actorId: string): Promise<void> {
+  const db = getDb();
+  if (!db) throw new Error("DATABASE_URL is not set.");
+  const current = await getApplicant(id);
+  if (!current || current.stage === stage) return;
+  await db.update(applicants).set({ stage, updatedAt: new Date() }).where(eq(applicants.id, id));
+  await db.insert(applicantEvents).values({
+    applicantId: id,
+    type: "stage_changed",
+    fromStage: current.stage,
+    toStage: stage,
+    actorId,
+  });
+}
+
+/** An entry in the applicant's history, e.g. `invite_sent`. Best-effort: it is a log, not the action. */
+export async function logApplicantEvent(
+  applicantId: string,
+  type: string,
+  actorId: string,
+  payload: Record<string, unknown>
+): Promise<void> {
+  const db = getDb();
+  if (!db) return;
+  try {
+    await db.insert(applicantEvents).values({ applicantId, type, actorId, payload });
+  } catch (error) {
+    console.error(`Could not log ${type} for applicant ${applicantId}`, error);
+  }
+}
+
+/** Logs any outgoing email to email_sends. Best-effort, like recordConfirmation. */
+export async function recordEmailSend(input: {
+  applicantId: string | null;
+  toAddress: string;
+  subject: string;
+  outcome: ConfirmationOutcome;
+}): Promise<void> {
+  const db = getDb();
+  if (!db) return;
+  const { outcome } = input;
+  try {
+    await db.insert(emailSends).values({
+      applicantId: input.applicantId,
+      toAddress: input.toAddress,
+      subject: input.subject,
+      status: outcome.status,
+      ...(outcome.status === "sent"
+        ? { resendId: outcome.resendId, renderedHtml: outcome.renderedHtml, sentAt: new Date() }
+        : { error: outcome.error }),
+    });
+  } catch (error) {
+    console.error(`Could not log the email to ${input.toAddress}`, error);
+  }
 }

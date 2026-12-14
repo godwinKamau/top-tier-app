@@ -347,3 +347,77 @@ export const assignments = pgTable("assignments", {
 			name: "assignments_student_id_students_id_fk"
 		}).onDelete("cascade"),
 ]);
+
+// ─── Invitations & parents ───────────────────────────────────────────────────
+// Applied with migrations/0005_invitations.sql.
+
+export const inviteRole = pgEnum("invite_role", ['student', 'parent'])
+export const inviteStatus = pgEnum("invite_status", ['pending', 'accepted', 'revoked'])
+
+/**
+ * A parent's profile: the twin of `students`, linked to a Clerk account the
+ * same way (verified primary email, claimed only while `clerk_user_id` is null).
+ * The parent area is a placeholder for now; `applicant_id` is kept so the
+ * parent↔student link can be derived from the application later.
+ */
+export const parents = pgTable("parents", {
+	id: uuid().defaultRandom().primaryKey().notNull(),
+	name: text().notNull(),
+	email: text().notNull(),
+	clerkUserId: text("clerk_user_id"),
+	applicantId: uuid("applicant_id"),
+	createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+}, (table) => [
+	unique("parents_email_unique").on(table.email),
+	unique("parents_clerk_user_id_unique").on(table.clerkUserId),
+	foreignKey({
+			columns: [table.applicantId],
+			foreignColumns: [applicants.id],
+			name: "parents_applicant_id_applicants_id_fk"
+		}).onDelete("set null"),
+]);
+
+/**
+ * A portal invite sent from /berfday/applicants. The Clerk invitation is created
+ * with notify:false and the app sends its own email; `clerk_invitation_id` is
+ * null when the address already had a Clerk account and was sent a sign-in link.
+ * `status` becomes 'accepted' when the invited profile is linked to an account.
+ */
+export const invitations = pgTable("invitations", {
+	id: uuid().defaultRandom().primaryKey().notNull(),
+	email: text().notNull(),
+	role: inviteRole().notNull(),
+	name: text().notNull(),
+	status: inviteStatus().default('pending').notNull(),
+	applicantId: uuid("applicant_id"),
+	studentId: uuid("student_id"),
+	parentId: uuid("parent_id"),
+	clerkInvitationId: text("clerk_invitation_id"),
+	invitedBy: text("invited_by"),
+	sentAt: timestamp("sent_at", { withTimezone: true }),
+	acceptedAt: timestamp("accepted_at", { withTimezone: true }),
+	createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+}, (table) => [
+	index("invitations_applicant_id_idx").on(table.applicantId),
+	uniqueIndex("invitations_pending_email_unique").on(table.email).where(sql`status = 'pending'`),
+	foreignKey({
+			columns: [table.applicantId],
+			foreignColumns: [applicants.id],
+			name: "invitations_applicant_id_applicants_id_fk"
+		}).onDelete("set null"),
+	foreignKey({
+			columns: [table.studentId],
+			foreignColumns: [students.id],
+			name: "invitations_student_id_students_id_fk"
+		}).onDelete("cascade"),
+	foreignKey({
+			columns: [table.parentId],
+			foreignColumns: [parents.id],
+			name: "invitations_parent_id_parents_id_fk"
+		}).onDelete("cascade"),
+	foreignKey({
+			columns: [table.invitedBy],
+			foreignColumns: [users.clerkUserId],
+			name: "invitations_invited_by_users_clerk_user_id_fk"
+		}).onDelete("set null"),
+]);
